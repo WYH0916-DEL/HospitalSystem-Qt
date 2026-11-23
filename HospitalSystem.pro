@@ -8,10 +8,10 @@ TEMPLATE  = app
 SOURCES += \
     main.cpp \
     mainwindow.cpp \
+    database.cpp \
     basepage.cpp \
     loginwidget.cpp \
     welcomewidget.cpp \
-    database.cpp \
     patientwidget.cpp \
     patienteditdialog.cpp \
     doctorwidget.cpp \
@@ -19,12 +19,13 @@ SOURCES += \
     historywidget.cpp
 
 HEADERS += \
+    appinfo.h \
+    session.h \
     mainwindow.h \
+    database.h \
     basepage.h \
     loginwidget.h \
     welcomewidget.h \
-    session.h \
-    database.h \
     patientwidget.h \
     patienteditdialog.h \
     doctorwidget.h \

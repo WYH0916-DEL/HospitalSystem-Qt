@@ -21,8 +21,12 @@ public:
 private slots:
     void goToWelcome();
     void goBack();
+    void toggleFullscreen();
 
 private:
+    template <typename Page>
+    void wirePage(Page* page, int index);
+
     QStackedWidget* m_stack;
     LoginWidget* m_loginPage;
     WelcomeWidget* m_welcomePage;

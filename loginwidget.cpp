@@ -1,5 +1,6 @@
 #include "loginwidget.h"
 
+#include "appinfo.h"
 #include "database.h"
 #include "session.h"
 
@@ -22,6 +23,10 @@ LoginWidget::LoginWidget(QWidget* parent)
     welcome->setFont(font);
     welcome->setAlignment(Qt::AlignCenter);
 
+    QLabel* devLabel = new QLabel(QStringLiteral("开发者：") + AppInfo::developerInfo());
+    devLabel->setAlignment(Qt::AlignCenter);
+    devLabel->setStyleSheet(QStringLiteral("color: #888;"));
+
     QFormLayout* form = new QFormLayout;
     m_userEdit = new QLineEdit;
     m_userEdit->setPlaceholderText(QStringLiteral("请输入用户名"));
@@ -40,10 +45,13 @@ LoginWidget::LoginWidget(QWidget* parent)
 
     layout->addStretch(1);
     layout->addWidget(welcome);
+    layout->addSpacing(20);
+    layout->addWidget(devLabel);
     layout->addSpacing(30);
     layout->addLayout(form);
     layout->addLayout(buttons);
     layout->addStretch(2);
+    // 整体居中：给表单和按钮加左右留白
     form->setContentsMargins(120, 0, 120, 0);
     buttons->setContentsMargins(120, 10, 120, 0);
 

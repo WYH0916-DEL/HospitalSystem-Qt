@@ -62,6 +62,16 @@ PatientWidget::PatientWidget(QWidget* parent)
     m_model = new QSqlTableModel(this);
     m_model->setTable(QStringLiteral("Patient"));
     m_model->setEditStrategy(QSqlTableModel::OnManualSubmit);
+    m_model->setHeaderData(0, Qt::Horizontal, QStringLiteral("患者ID"));
+    m_model->setHeaderData(1, Qt::Horizontal, QStringLiteral("身份证号"));
+    m_model->setHeaderData(2, Qt::Horizontal, QStringLiteral("姓名"));
+    m_model->setHeaderData(3, Qt::Horizontal, QStringLiteral("性别"));
+    m_model->setHeaderData(4, Qt::Horizontal, QStringLiteral("出生日期"));
+    m_model->setHeaderData(5, Qt::Horizontal, QStringLiteral("身高(米)"));
+    m_model->setHeaderData(6, Qt::Horizontal, QStringLiteral("体重(公斤)"));
+    m_model->setHeaderData(7, Qt::Horizontal, QStringLiteral("手机号"));
+    m_model->setHeaderData(8, Qt::Horizontal, QStringLiteral("年龄"));
+    m_model->setHeaderData(9, Qt::Horizontal, QStringLiteral("创建时间"));
     m_model->select();
 
     // 工具栏全部用代码添加控件
@@ -132,6 +142,10 @@ void PatientWidget::applyFilter(const QString& keyword)
     }
     m_model->select();
 
+    if (keyword.isEmpty()) {
+        m_statusLabel->setText(QStringLiteral("共 %1 条患者记录").arg(m_model->rowCount()));
+        return;
+    }
     if (m_model->rowCount() == 0) {
         m_statusLabel->setText(QStringLiteral("未找到匹配「%1」的记录，可点击「显示全部」返回")
                                .arg(keyword));

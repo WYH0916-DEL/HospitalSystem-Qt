@@ -1,5 +1,7 @@
 #include "welcomewidget.h"
 
+#include "appinfo.h"
+
 #include <QGridLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -11,6 +13,9 @@ WelcomeWidget::WelcomeWidget(QWidget* parent)
 
     QLabel* tip = new QLabel(QStringLiteral("请选择要管理的功能模块"));
     tip->setAlignment(Qt::AlignCenter);
+    QFont font = tip->font();
+    font.setPointSize(11);
+    tip->setFont(font);
 
     QPushButton* deptButton = new QPushButton(QStringLiteral("科室管理"));
     QPushButton* doctorButton = new QPushButton(QStringLiteral("医生管理"));
@@ -31,11 +36,17 @@ WelcomeWidget::WelcomeWidget(QWidget* parent)
     grid->addWidget(patientButton, 1, 0);
     grid->addWidget(historyButton, 1, 1);
 
+    QLabel* devLabel = new QLabel(
+        QStringLiteral("开发者：") + AppInfo::developerInfo());
+    devLabel->setAlignment(Qt::AlignCenter);
+    devLabel->setStyleSheet(QStringLiteral("color: #888; padding-bottom: 8px;"));
+
     layout->addSpacing(30);
     layout->addWidget(tip);
     layout->addStretch(1);
     layout->addLayout(grid);
     layout->addStretch(1);
+    layout->addWidget(devLabel);
     layout->setContentsMargins(60, 0, 60, 0);
 
     connect(patientButton, &QPushButton::clicked, this, &WelcomeWidget::patientManagementRequested);
