@@ -7,8 +7,11 @@ class QStackedWidget;
 class LoginWidget;
 class WelcomeWidget;
 class PatientWidget;
+class DoctorWidget;
+class DepartmentWidget;
+class HistoryWidget;
 
-// 主窗口：用 QStackedWidget 管理登录、欢迎、患者管理等页面
+// 主窗口：用 QStackedWidget 管理登录、欢迎、患者/医生/科室/记录等页面
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -24,9 +27,15 @@ private:
     LoginWidget* m_loginPage;
     WelcomeWidget* m_welcomePage;
     PatientWidget* m_patientPage;
+    DoctorWidget* m_doctorPage;
+    DepartmentWidget* m_deptPage;
+    HistoryWidget* m_historyPage;
 
     int m_welcomeIndex;
     int m_patientIndex;
+    int m_doctorIndex;
+    int m_deptIndex;
+    int m_historyIndex;
 };
 
 #endif // MAINWINDOW_H

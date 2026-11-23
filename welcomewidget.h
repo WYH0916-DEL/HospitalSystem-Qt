@@ -13,6 +13,7 @@ signals:
     void patientManagementRequested();
     void doctorManagementRequested();
     void departmentManagementRequested();
+    void historyRequested();
 };
 
 #endif // WELCOMEWIDGET_H

@@ -23,10 +23,6 @@ DoctorWidget::DoctorWidget(QWidget* parent)
                                          QStringLiteral("ID"),
                                          QStringLiteral("NAME")));
     m_model->setEditStrategy(QSqlTableModel::OnManualSubmit);
-    m_model->setHeaderData(0, Qt::Horizontal, QStringLiteral("编号"));
-    m_model->setHeaderData(1, Qt::Horizontal, QStringLiteral("工号"));
-    m_model->setHeaderData(2, Qt::Horizontal, QStringLiteral("姓名"));
-    m_model->setHeaderData(3, Qt::Horizontal, QStringLiteral("所属科室"));
     m_model->select();
 
     QHBoxLayout* toolbar = new QHBoxLayout;

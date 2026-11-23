@@ -25,8 +25,6 @@ DepartmentWidget::DepartmentWidget(QWidget* parent)
     m_model = new QSqlTableModel(this);
     m_model->setTable(QStringLiteral("Department"));
     m_model->setEditStrategy(QSqlTableModel::OnManualSubmit);
-    m_model->setHeaderData(0, Qt::Horizontal, QStringLiteral("编号"));
-    m_model->setHeaderData(1, Qt::Horizontal, QStringLiteral("科室名称"));
     m_model->select();
 
     QHBoxLayout* toolbar = new QHBoxLayout;
