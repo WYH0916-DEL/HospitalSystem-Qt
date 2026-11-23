@@ -12,7 +12,8 @@ SOURCES += \
     loginwidget.cpp \
     welcomewidget.cpp \
     database.cpp \
-    patientwidget.cpp
+    patientwidget.cpp \
+    patienteditdialog.cpp
 
 HEADERS += \
     mainwindow.h \
@@ -21,4 +22,5 @@ HEADERS += \
     welcomewidget.h \
     session.h \
     database.h \
-    patientwidget.h
+    patientwidget.h \
+    patienteditdialog.h

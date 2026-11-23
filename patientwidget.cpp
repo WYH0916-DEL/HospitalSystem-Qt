@@ -1,9 +1,11 @@
 #include "patientwidget.h"
 
 #include "database.h"
+#include "patienteditdialog.h"
 #include "session.h"
 
 #include <QComboBox>
+#include <QDateTime>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -69,12 +71,16 @@ PatientWidget::PatientWidget(QWidget* parent)
     m_searchEdit->setClearButtonEnabled(true);
     m_searchEdit->setMinimumWidth(220);
     QPushButton* searchButton = new QPushButton(QStringLiteral("查找"));
+    QPushButton* addButton = new QPushButton(QStringLiteral("添加"));
     QPushButton* deleteButton = new QPushButton(QStringLiteral("删除"));
+    QPushButton* editButton = new QPushButton(QStringLiteral("修改"));
     QPushButton* allButton = new QPushButton(QStringLiteral("显示全部"));
 
     toolbar->addWidget(m_searchEdit);
     toolbar->addWidget(searchButton);
+    toolbar->addWidget(addButton);
     toolbar->addWidget(deleteButton);
+    toolbar->addWidget(editButton);
     toolbar->addWidget(allButton);
     toolbar->addStretch(1);
 
@@ -83,7 +89,7 @@ PatientWidget::PatientWidget(QWidget* parent)
     m_view->setItemDelegateForColumn(3, new SexDelegate(m_view));   // SEX 列用自定义代理
     m_view->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_view->setSelectionMode(QAbstractItemView::SingleSelection);
-    m_view->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_view->setEditTriggers(QAbstractItemView::NoEditTriggers);     // 编辑走“修改”按钮弹对话框
     m_view->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     m_view->setAlternatingRowColors(true);
 
@@ -98,7 +104,12 @@ PatientWidget::PatientWidget(QWidget* parent)
 
     connect(searchButton, &QPushButton::clicked, this, &PatientWidget::search);
     connect(allButton, &QPushButton::clicked, this, &PatientWidget::showAll);
+    connect(addButton, &QPushButton::clicked, this, &PatientWidget::addPatient);
+    connect(editButton, &QPushButton::clicked, this, &PatientWidget::editPatient);
     connect(deleteButton, &QPushButton::clicked, this, &PatientWidget::deletePatient);
+    connect(m_view, &QTableView::doubleClicked, this, [this](const QModelIndex&) {
+        editPatient();
+    });
     connect(m_searchEdit, &QLineEdit::returnPressed, this, &PatientWidget::search);
 
     refresh();
@@ -142,6 +153,15 @@ void PatientWidget::showAll()
     applyFilter(QString());
 }
 
+bool PatientWidget::patientExists(const QString& id) const
+{
+    QSqlQuery query;
+    query.prepare(QStringLiteral("SELECT COUNT(*) FROM Patient WHERE ID = ?"));
+    query.addBindValue(id);
+    query.exec();
+    return query.next() && query.value(0).toInt() > 0;
+}
+
 QVariantMap PatientWidget::currentRowData() const
 {
     QVariantMap map;
@@ -151,6 +171,95 @@ QVariantMap PatientWidget::currentRowData() const
     for (int i = 0; i < record.count(); ++i)
         map.insert(record.fieldName(i), record.value(i));
     return map;
+}
+
+void PatientWidget::addPatient()
+{
+    PatientEditDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("添加患者"));
+    if (dialog.exec() != QDialog::Accepted) return;
+
+    const QVariantMap data = dialog.patientData();
+    const QString id = data.value(QStringLiteral("ID")).toString();
+
+    // 新增前检查主键是否重复
+    if (patientExists(id)) {
+        QMessageBox::warning(this, QStringLiteral("添加失败"),
+                             QStringLiteral("已存在ID为 %1 的患者，请更换ID").arg(id));
+        return;
+    }
+
+    QSqlQuery query;
+    query.prepare(QStringLiteral(
+        "INSERT INTO Patient (ID, ID_CARD, NAME, SEX, DOB, HEIGHT, WEIGHT,"
+        " MOBILEPHONE, AGE, CREATEDTIMESTAMP) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    query.addBindValue(id);
+    query.addBindValue(data.value(QStringLiteral("ID_CARD")));
+    query.addBindValue(data.value(QStringLiteral("NAME")));
+    query.addBindValue(data.value(QStringLiteral("SEX")));
+    query.addBindValue(data.value(QStringLiteral("DOB")));
+    query.addBindValue(data.value(QStringLiteral("HEIGHT")));
+    query.addBindValue(data.value(QStringLiteral("WEIGHT")));
+    query.addBindValue(data.value(QStringLiteral("MOBILEPHONE")));
+    query.addBindValue(data.value(QStringLiteral("AGE")));
+    query.addBindValue(QDateTime::currentDateTime().toString(
+                           QStringLiteral("yyyy-MM-dd HH:mm:ss")));
+    if (!query.exec()) {
+        QMessageBox::critical(this, QStringLiteral("添加失败"),
+                              QStringLiteral("数据库写入失败：%1").arg(query.lastError().text()));
+        return;
+    }
+
+    DatabaseManager::instance().logEvent(Session::instance().userId,
+        QStringLiteral("新增患者 [%1] %2").arg(id, data.value(QStringLiteral("NAME")).toString()));
+    refresh();
+    QMessageBox::information(this, QStringLiteral("添加成功"),
+                             QStringLiteral("患者 %1 已添加").arg(
+                                 data.value(QStringLiteral("NAME")).toString()));
+}
+
+void PatientWidget::editPatient()
+{
+    const QVariantMap oldData = currentRowData();
+    if (oldData.isEmpty()) {
+        QMessageBox::information(this, QStringLiteral("修改"),
+                                 QStringLiteral("请先在列表中选择一条患者记录"));
+        return;
+    }
+
+    PatientEditDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("修改患者信息"));
+    dialog.setPatientData(oldData);
+    if (dialog.exec() != QDialog::Accepted) return;
+
+    const QVariantMap data = dialog.patientData();
+    const QString id = data.value(QStringLiteral("ID")).toString();
+
+    QSqlQuery query;
+    query.prepare(QStringLiteral(
+        "UPDATE Patient SET ID_CARD=?, NAME=?, SEX=?, DOB=?, HEIGHT=?,"
+        " WEIGHT=?, MOBILEPHONE=?, AGE=? WHERE ID=?"));
+    query.addBindValue(data.value(QStringLiteral("ID_CARD")));
+    query.addBindValue(data.value(QStringLiteral("NAME")));
+    query.addBindValue(data.value(QStringLiteral("SEX")));
+    query.addBindValue(data.value(QStringLiteral("DOB")));
+    query.addBindValue(data.value(QStringLiteral("HEIGHT")));
+    query.addBindValue(data.value(QStringLiteral("WEIGHT")));
+    query.addBindValue(data.value(QStringLiteral("MOBILEPHONE")));
+    query.addBindValue(data.value(QStringLiteral("AGE")));
+    query.addBindValue(id);
+    if (!query.exec()) {
+        QMessageBox::critical(this, QStringLiteral("修改失败"),
+                              QStringLiteral("数据库更新失败：%1").arg(query.lastError().text()));
+        return;
+    }
+
+    DatabaseManager::instance().logEvent(Session::instance().userId,
+        QStringLiteral("修改患者 [%1] 的信息").arg(id));
+    refresh();   // 修改后刷新 TableView，保证界面和数据库一致
+    QMessageBox::information(this, QStringLiteral("修改成功"),
+                             QStringLiteral("患者 %1 的信息已更新").arg(
+                                 data.value(QStringLiteral("NAME")).toString()));
 }
 
 void PatientWidget::deletePatient()
