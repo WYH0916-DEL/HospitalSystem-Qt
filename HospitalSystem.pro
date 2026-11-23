@@ -11,7 +11,8 @@ SOURCES += \
     basepage.cpp \
     loginwidget.cpp \
     welcomewidget.cpp \
-    database.cpp
+    database.cpp \
+    patientwidget.cpp
 
 HEADERS += \
     mainwindow.h \
@@ -19,4 +20,5 @@ HEADERS += \
     loginwidget.h \
     welcomewidget.h \
     session.h \
-    database.h
+    database.h \
+    patientwidget.h

@@ -2,6 +2,7 @@
 
 #include "database.h"
 #include "loginwidget.h"
+#include "patientwidget.h"
 #include "session.h"
 #include "welcomewidget.h"
 
@@ -14,11 +15,18 @@ MainWindow::MainWindow()
 
     m_loginPage = new LoginWidget;
     m_welcomePage = new WelcomeWidget;
+    m_patientPage = new PatientWidget;
 
     m_stack = new QStackedWidget;
     m_stack->addWidget(m_loginPage);      // 0 登录
     m_welcomeIndex = m_stack->addWidget(m_welcomePage);
+    m_patientIndex = m_stack->addWidget(m_patientPage);
     setCentralWidget(m_stack);
+
+    // 患者页返回回到欢迎页
+    connect(m_patientPage, &PatientWidget::backRequested, this, [this]() {
+        m_stack->setCurrentIndex(m_welcomeIndex);
+    });
 
     // 欢迎页返回则退出登录
     connect(m_welcomePage, &WelcomeWidget::backRequested, this, [this]() {
@@ -28,6 +36,10 @@ MainWindow::MainWindow()
         m_stack->setCurrentWidget(m_loginPage);
     });
     connect(m_loginPage, &LoginWidget::loginSucceeded, this, &MainWindow::goToWelcome);
+    connect(m_welcomePage, &WelcomeWidget::patientManagementRequested, this, [this]() {
+        m_patientPage->refresh();
+        m_stack->setCurrentIndex(m_patientIndex);
+    });
 }
 
 void MainWindow::goToWelcome()

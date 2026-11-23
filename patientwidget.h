@@ -25,7 +25,7 @@ public:
                       const QModelIndex& index) const override;
 };
 
-// 患者管理页：查询、添加、删除、修改
+// 患者管理页：查询、删除
 class PatientWidget : public BasePage
 {
     Q_OBJECT
@@ -37,13 +37,10 @@ public:
 private slots:
     void search();
     void showAll();
-    void addPatient();
-    void editPatient();
     void deletePatient();
 
 private:
     QVariantMap currentRowData() const;    // 当前选中行的数据
-    bool patientExists(const QString& id) const;
     void applyFilter(const QString& keyword);
 
     QSqlTableModel* m_model;
