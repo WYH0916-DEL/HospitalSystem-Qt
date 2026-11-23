@@ -17,6 +17,7 @@ signals:
 
 private slots:
     void tryLogin();
+    void tryRegister();
 
 private:
     QLineEdit* m_userEdit;

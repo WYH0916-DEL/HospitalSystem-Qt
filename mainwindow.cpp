@@ -1,6 +1,8 @@
 #include "mainwindow.h"
 
+#include "database.h"
 #include "loginwidget.h"
+#include "session.h"
 #include "welcomewidget.h"
 
 #include <QStackedWidget>
@@ -18,9 +20,11 @@ MainWindow::MainWindow()
     m_welcomeIndex = m_stack->addWidget(m_welcomePage);
     setCentralWidget(m_stack);
 
-    // 各页面返回按钮统一处理：欢迎页返回回到登录页
-    connect(m_loginPage, &LoginWidget::backRequested, this, &MainWindow::goBack);
+    // 欢迎页返回则退出登录
     connect(m_welcomePage, &WelcomeWidget::backRequested, this, [this]() {
+        DatabaseManager::instance().logEvent(Session::instance().userId,
+            QStringLiteral("用户 [%1] 退出登录").arg(Session::instance().userName));
+        Session::instance().logout();
         m_stack->setCurrentWidget(m_loginPage);
     });
     connect(m_loginPage, &LoginWidget::loginSucceeded, this, &MainWindow::goToWelcome);

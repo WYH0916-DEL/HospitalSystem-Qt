@@ -10,10 +10,13 @@ SOURCES += \
     mainwindow.cpp \
     basepage.cpp \
     loginwidget.cpp \
-    welcomewidget.cpp
+    welcomewidget.cpp \
+    database.cpp
 
 HEADERS += \
     mainwindow.h \
     basepage.h \
     loginwidget.h \
-    welcomewidget.h
+    welcomewidget.h \
+    session.h \
+    database.h

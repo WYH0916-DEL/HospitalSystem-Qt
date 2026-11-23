@@ -1,5 +1,8 @@
 #include "loginwidget.h"
 
+#include "database.h"
+#include "session.h"
+
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -45,9 +48,8 @@ LoginWidget::LoginWidget(QWidget* parent)
     buttons->setContentsMargins(120, 10, 120, 0);
 
     connect(loginButton, &QPushButton::clicked, this, &LoginWidget::tryLogin);
-
-    // 注册功能等数据库接上后再实现，先留个空槽位
-    Q_UNUSED(registerButton);
+    connect(registerButton, &QPushButton::clicked, this, &LoginWidget::tryRegister);
+    connect(m_passEdit, &QLineEdit::returnPressed, this, &LoginWidget::tryLogin);
 }
 
 void LoginWidget::tryLogin()
@@ -61,6 +63,40 @@ void LoginWidget::tryLogin()
         return;
     }
 
-    // TODO: 之后在这里查询数据库验证用户名密码
+    QString fullName;
+    int userId = -1;
+    if (!DatabaseManager::instance().verifyLogin(username, password, &fullName, &userId)) {
+        QMessageBox::warning(this, QStringLiteral("登录失败"),
+                             QStringLiteral("用户名或密码错误，请重新输入"));
+        m_passEdit->clear();
+        m_passEdit->setFocus();
+        return;
+    }
+
+    Session::instance().login(userId, fullName, username);
+    DatabaseManager::instance().logEvent(userId,
+        QStringLiteral("用户 [%1] 登录系统").arg(username));
+
+    m_passEdit->clear();
     emit loginSucceeded();
+}
+
+void LoginWidget::tryRegister()
+{
+    const QString username = m_userEdit->text().trimmed();
+    const QString password = m_passEdit->text();
+
+    if (username.isEmpty() || password.isEmpty()) {
+        QMessageBox::warning(this, QStringLiteral("注册"),
+                             QStringLiteral("请先在上方输入要注册的用户名和密码"));
+        return;
+    }
+
+    QString error;
+    if (!DatabaseManager::instance().registerUser(username, username, password, &error)) {
+        QMessageBox::warning(this, QStringLiteral("注册失败"), error);
+        return;
+    }
+    QMessageBox::information(this, QStringLiteral("注册成功"),
+                             QStringLiteral("注册成功，请使用新账号登录"));
 }
